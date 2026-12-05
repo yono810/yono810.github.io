@@ -5,13 +5,13 @@
 # ============================================================
 
 # ★1 ブログの名前 / 블로그 이름
-title: マイブログ
+title: yono's note
 # ★2 ブログの一言説明（検索結果にも出ます）/ 한 줄 설명 (검색 결과에도 표시)
 description: ゆっくり積み重ねる記録
 
 # ★3 サイトのアドレス / 사이트 주소  例: "https://yamada-hanako.github.io"
 #    ユーザー名(GitHub)に置き換えてください / GitHub 사용자 이름으로 바꾸세요
-url: "https://YOUR-GITHUB-USERNAME.github.io"
+url: "https://yono810.github.io"
 # リポジトリ名が「ユーザー名.github.io」なら空のまま。違う名前なら "/リポジトリ名"
 # 저장소 이름이 「사용자이름.github.io」이면 그대로 비워 두고, 다르면 "/저장소이름"
 baseurl: ""
