@@ -1,0 +1,21 @@
+# 画面の固定文言 / 화면의 고정 문구
+# 記事ごとに front matter の `lang: ja` または `lang: ko` を書くと、その記事のページはその言語の文言になります。
+# 글마다 front matter에 `lang: ja` 또는 `lang: ko`를 쓰면 그 글 페이지는 해당 언어 문구가 됩니다.
+ja:
+  locale: ja_JP
+  nav_posts: 記事
+  nav_about: このブログについて
+  back_to_list: ← 記事一覧
+  pager_label: 記事一覧のページ送り
+  pager_newer: ← 新しい記事
+  pager_older: 前の記事 →
+  page_unit: ページ
+ko:
+  locale: ko_KR
+  nav_posts: 글
+  nav_about: 소개
+  back_to_list: ← 글 목록
+  pager_label: 글 목록 페이지
+  pager_newer: ← 최근 글
+  pager_older: 이전 글 →
+  page_unit: 페이지

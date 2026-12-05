@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+{%- assign ui = page.lang | default: site.lang | default: "ja" -%}
+{%- assign t = site.data.i18n[ui] -%}
+<html lang="{{ ui }}">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{%- assign page_title = site.title -%}
+{%- if page.title -%}{%- capture page_title %}{{ page.title }} · {{ site.title }}{% endcapture -%}{%- endif -%}
+{%- if paginator.page > 1 -%}{%- capture page_title %}{{ site.title }} · {{ paginator.page }}{{ t.page_unit }}{% endcapture -%}{%- endif -%}
+{%- assign desc = page.description | default: page.summary | default: page.excerpt | default: site.description | strip_html | strip_newlines | strip | truncate: 160 -%}
+{%- assign canonical = page.url | absolute_url -%}
+<title>{{ page_title }}</title>
+<meta name="description" content="{{ desc | escape }}">
+{%- if page.noindex %}
+<meta name="robots" content="noindex, nofollow">
+{%- else %}
+<link rel="canonical" href="{{ canonical }}">
+{%- endif %}
+<meta property="og:site_name" content="{{ site.title | escape }}">
+<meta property="og:locale" content="{{ t.locale }}">
+<meta property="og:type" content="{% if page.layout == 'blog-post' %}article{% else %}website{% endif %}">
+<meta property="og:title" content="{{ page_title | escape }}">
+<meta property="og:description" content="{{ desc | escape }}">
+<meta property="og:url" content="{{ canonical }}">
+{%- if page.layout == 'blog-post' %}
+<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+<meta property="article:modified_time" content="{{ page.last_modified_at | default: page.date | date_to_xmlschema }}">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"description":{{ desc | jsonify }},"datePublished":"{{ page.date | date_to_xmlschema }}","dateModified":"{{ page.last_modified_at | default: page.date | date_to_xmlschema }}","inLanguage":"{{ ui }}","keywords":{{ page.tags | join: ", " | jsonify }},"author":{"@type":"Person","name":{{ site.title | jsonify }}},"publisher":{"@type":"Organization","name":{{ site.title | jsonify }}},"isPartOf":{"@type":"Blog","name":{{ site.title | jsonify }},"url":"{{ '/blog/' | absolute_url }}"},"mainEntityOfPage":"{{ canonical }}"}
+</script>
+{%- elsif page.url == '/blog/' %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Blog","name":{{ site.title | jsonify }},"description":{{ site.description | jsonify }},"url":"{{ canonical }}","inLanguage":"{{ ui }}","author":{"@type":"Person","name":{{ site.title | jsonify }}}}
+</script>
+{%- endif %}
+<link rel="stylesheet" href="{{ '/blog/assets/style.css' | relative_url }}">
+</head>
+<body{% if page.wide %} class="wide"{% endif %}>
+<header class="site-header">
+  <a class="brand" href="{{ '/blog/' | relative_url }}">{{ site.title }}</a>
+  <nav>
+    <a href="{{ '/blog/' | relative_url }}">{{ t.nav_posts }}</a>
+    <a href="{{ '/blog/about/' | relative_url }}">{{ t.nav_about }}</a>
+  </nav>
+</header>
+<main class="wrap">
+{{ content }}
+</main>
+<footer class="site-footer">© {{ site.time | date: "%Y" }} {{ site.title }}</footer>
+</body>
+</html>
