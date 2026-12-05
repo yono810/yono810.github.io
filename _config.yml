@@ -1,0 +1,40 @@
+# ============================================================
+#  このファイルの「★」の4か所だけ書き換えれば動きます。
+#  이 파일의 「★」 4곳만 바꾸면 됩니다.
+#  （手順は GUIDE.ja.html / GUIDE.ko.html）
+# ============================================================
+
+# ★1 ブログの名前 / 블로그 이름
+title: マイブログ
+# ★2 ブログの一言説明（検索結果にも出ます）/ 한 줄 설명 (검색 결과에도 표시)
+description: ゆっくり積み重ねる記録
+
+# ★3 サイトのアドレス / 사이트 주소  例: "https://yamada-hanako.github.io"
+#    ユーザー名(GitHub)に置き換えてください / GitHub 사용자 이름으로 바꾸세요
+url: "https://YOUR-GITHUB-USERNAME.github.io"
+# リポジトリ名が「ユーザー名.github.io」なら空のまま。違う名前なら "/リポジトリ名"
+# 저장소 이름이 「사용자이름.github.io」이면 그대로 비워 두고, 다르면 "/저장소이름"
+baseurl: ""
+
+# ブログの基本言語 ja（日本語）または ko（韓国語）。記事ごとに変えることもできます。
+# 블로그 기본 언어: ja 또는 ko. 글마다 따로 지정할 수도 있습니다.
+lang: ja
+
+# ★4 Apps Script のウェブアプリURL（コメント・書く画面・閲覧数の共用）。
+#    手順 GUIDE の「Apps Script」の後で貼り付けます。空のままなら、コメント欄と書く画面は表示されません。
+#    Apps Script 웹 앱 주소(댓글·글쓰기·조회수 공용). GUIDE 순서대로 만든 뒤 붙여 넣으세요. 비우면 댓글창과 글쓰기 화면이 꺼집니다.
+comments_endpoint: ""
+
+# ------------ ここから下は通常、変更不要です / 아래는 보통 바꾸지 않습니다 ------------
+timezone: Asia/Tokyo
+markdown: kramdown
+permalink: /blog/:year/:month/:title/
+plugins:
+  - jekyll-paginate
+paginate: 10
+paginate_path: "/blog/page:num/"
+exclude:
+  - docs
+  - README.md
+  - GUIDE.ja.md
+  - GUIDE.ko.md
