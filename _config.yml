@@ -23,7 +23,7 @@ lang: ja
 # ★4 Apps Script のウェブアプリURL（コメント・書く画面・閲覧数の共用）。
 #    手順 GUIDE の「Apps Script」の後で貼り付けます。空のままなら、コメント欄と書く画面は表示されません。
 #    Apps Script 웹 앱 주소(댓글·글쓰기·조회수 공용). GUIDE 순서대로 만든 뒤 붙여 넣으세요. 비우면 댓글창과 글쓰기 화면이 꺼집니다.
-comments_endpoint: ""
+comments_endpoint: "https://script.google.com/macros/s/AKfycbwspRT47cl3BF9yQEJS5FVUU4p0YzK08VBeevDiMcyPAHsjFzW7d8muN2Jez6cUTGLY/exec"
 
 # ------------ ここから下は通常、変更不要です / 아래는 보통 바꾸지 않습니다 ------------
 timezone: Asia/Tokyo
