@@ -1,24 +1,64 @@
 <!DOCTYPE html>
 {%- assign ui = page.lang | default: site.lang | default: "ja" -%}
 {%- assign t = site.data.i18n[ui] -%}
+{%- comment -%} このページの言語(ui)は検索エンジンが読む静的な言語。メニュー文言は blog/i18n.js が訪問者のブラウザ言語に合わせて差し替える。 {%- endcomment -%}
+{%- include langs-active.html -%}
+{%- assign desc_key = "description_" | append: ui -%}
+{%- assign site_desc = site[desc_key] | default: site.description -%}
 <html lang="{{ ui }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 {%- assign page_title = site.title -%}
 {%- if page.title -%}{%- capture page_title %}{{ page.title }} · {{ site.title }}{% endcapture -%}{%- endif -%}
+{%- if page.lang_list -%}{%- capture page_title %}{{ site.title }} · {{ t.lang_name }}{% endcapture -%}{%- endif -%}
 {%- if paginator.page > 1 -%}{%- capture page_title %}{{ site.title }} · {{ paginator.page }}{{ t.page_unit }}{% endcapture -%}{%- endif -%}
-{%- assign desc = page.description | default: page.summary | default: page.excerpt | default: site.description | strip_html | strip_newlines | strip | truncate: 160 -%}
+{%- assign desc = page.description | default: page.summary | default: page.excerpt | default: site_desc | strip_html | strip_newlines | strip | truncate: 160 -%}
 {%- assign canonical = page.url | absolute_url -%}
+{%- assign lang_page_empty = false -%}
+{%- comment -%} 言語別一覧は、その言語の記事が無いとき、または記事が 1 言語だけで /blog/ と同じ内容になるときは noindex / 언어별 목록은 그 언어 글이 없거나, 글이 1개 언어뿐이라 /blog/와 같은 내용이면 noindex {%- endcomment -%}
+{%- if page.lang_list -%}{%- unless active_langs contains page.lang -%}{%- assign lang_page_empty = true -%}{%- endunless -%}{%- if active_arr.size < 2 -%}{%- assign lang_page_empty = true -%}{%- endif -%}{%- endif -%}
+{%- comment -%} 言語切替ページ(/blog/, /blog/ja/ …)どうしを hreflang で結ぶか / 언어별 목록 페이지끼리 hreflang으로 이을지 {%- endcomment -%}
+{%- assign lang_alts = false -%}
+{%- if active_arr.size > 1 -%}
+  {%- if page.url == '/blog/' -%}{%- assign lang_alts = true -%}{%- endif -%}
+  {%- if page.lang_list and lang_page_empty == false -%}{%- assign lang_alts = true -%}{%- endif -%}
+{%- endif -%}
 <title>{{ page_title }}</title>
 <meta name="description" content="{{ desc | escape }}">
-{%- if page.noindex %}
+{%- if page.noindex or lang_page_empty %}
 <meta name="robots" content="noindex, nofollow">
 {%- else %}
 <link rel="canonical" href="{{ canonical }}">
 {%- endif %}
+{%- comment -%} ---- hreflang: 同じ内容の別言語版 / 같은 내용의 다른 언어판 / alternate language versions ---- {%- endcomment -%}
+{%- assign alt_group = "" | split: "," -%}
+{%- if page.layout == 'blog-post' and page.ref -%}
+  {%- include post-group.html ref=page.ref -%}
+  {%- assign alt_group = hl_group -%}
+  {%- assign alt_def = hl_def -%}
+{%- endif -%}
+{%- if alt_group.size > 1 %}
+  {%- for p in alt_group %}
+<link rel="alternate" hreflang="{{ p.lang | default: site.lang | default: 'ja' }}" href="{{ p.url | absolute_url }}">
+  {%- endfor %}
+<link rel="alternate" hreflang="x-default" href="{{ alt_def | absolute_url }}">
+{%- elsif lang_alts %}
+<link rel="alternate" hreflang="x-default" href="{{ '/blog/' | absolute_url }}">
+  {%- for l in active_arr %}
+<link rel="alternate" hreflang="{{ l }}" href="{{ '/blog/' | append: l | append: '/' | absolute_url }}">
+  {%- endfor %}
+{%- endif %}
 <meta property="og:site_name" content="{{ site.title | escape }}">
 <meta property="og:locale" content="{{ t.locale }}">
+{%- if alt_group.size > 1 %}
+  {%- for p in alt_group %}
+    {%- assign alt_l = p.lang | default: site.lang | default: 'ja' %}
+    {%- if alt_l != ui %}
+<meta property="og:locale:alternate" content="{{ site.data.i18n[alt_l].locale }}">
+    {%- endif %}
+  {%- endfor %}
+{%- endif %}
 <meta property="og:type" content="{% if page.layout == 'blog-post' %}article{% else %}website{% endif %}">
 <meta property="og:title" content="{{ page_title | escape }}">
 <meta property="og:description" content="{{ desc | escape }}">
@@ -27,26 +67,42 @@
 <meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
 <meta property="article:modified_time" content="{{ page.last_modified_at | default: page.date | date_to_xmlschema }}">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"description":{{ desc | jsonify }},"datePublished":"{{ page.date | date_to_xmlschema }}","dateModified":"{{ page.last_modified_at | default: page.date | date_to_xmlschema }}","inLanguage":"{{ ui }}","keywords":{{ page.tags | join: ", " | jsonify }},"author":{"@type":"Person","name":{{ site.title | jsonify }}},"publisher":{"@type":"Organization","name":{{ site.title | jsonify }}},"isPartOf":{"@type":"Blog","name":{{ site.title | jsonify }},"url":"{{ '/blog/' | absolute_url }}"},"mainEntityOfPage":"{{ canonical }}"}
+{"@context":"https://schema.org","@type":"BlogPosting","headline":{{ page.title | jsonify }},"description":{{ desc | jsonify }},"datePublished":"{{ page.date | date_to_xmlschema }}","dateModified":"{{ page.last_modified_at | default: page.date | date_to_xmlschema }}","inLanguage":"{{ ui }}","keywords":{{ page.tags | join: ", " | jsonify }},"author":{"@type":"Person","name":{{ site.title | jsonify }}},"publisher":{"@type":"Organization","name":{{ site.title | jsonify }}},"isPartOf":{"@type":"Blog","name":{{ site.title | jsonify }},"url":"{{ '/blog/' | absolute_url }}"}{% if alt_group.size > 1 %},"workTranslation":[{% assign wt_n = 0 %}{% for p in alt_group %}{% if p.url != page.url %}{% if wt_n > 0 %},{% endif %}{% assign wt_n = wt_n | plus: 1 %}{"@type":"BlogPosting","headline":{{ p.title | jsonify }},"url":"{{ p.url | absolute_url }}","inLanguage":"{{ p.lang | default: site.lang | default: 'ja' }}"}{% endif %}{% endfor %}]{% endif %},"mainEntityOfPage":"{{ canonical }}"}
 </script>
-{%- elsif page.url == '/blog/' %}
+{%- elsif page.url == '/blog/' or page.lang_list %}
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Blog","name":{{ site.title | jsonify }},"description":{{ site.description | jsonify }},"url":"{{ canonical }}","inLanguage":"{{ ui }}","author":{"@type":"Person","name":{{ site.title | jsonify }}}}
+{"@context":"https://schema.org","@type":"Blog","name":{{ site.title | jsonify }},"description":{{ site_desc | jsonify }},"url":"{{ canonical }}","inLanguage":"{{ ui }}","author":{"@type":"Person","name":{{ site.title | jsonify }}}}
 </script>
 {%- endif %}
 <link rel="stylesheet" href="{{ '/blog/assets/style.css' | relative_url }}">
+<script src="{{ '/blog/i18n.js' | relative_url }}" data-default-lang="{{ site.lang | default: 'ja' }}" defer></script>
 </head>
 <body{% if page.wide %} class="wide"{% endif %}>
 <header class="site-header">
   <a class="brand" href="{{ '/blog/' | relative_url }}">{{ site.title }}</a>
   <nav>
-    <a href="{{ '/blog/' | relative_url }}">{{ t.nav_posts }}</a>
-    <a href="{{ '/blog/about/' | relative_url }}">{{ t.nav_about }}</a>
+    <a href="{{ '/blog/' | relative_url }}" data-i18n="nav_posts">{{ t.nav_posts }}</a>
+    <a href="{{ '/blog/about/' | relative_url }}" data-i18n="nav_about">{{ t.nav_about }}</a>
+    <select id="ui-lang" class="ui-lang" aria-label="{{ t.ui_language }}" data-i18n-aria="ui_language" hidden>
+      {%- for l in site.data.i18n %}
+      <option value="{{ l[0] }}" lang="{{ l[0] }}">{{ l[1].lang_name }}</option>
+      {%- endfor %}
+    </select>
   </nav>
 </header>
 <main class="wrap">
 {{ content }}
 </main>
-<footer class="site-footer">© {{ site.time | date: "%Y" }} {{ site.title }}</footer>
+<footer class="site-footer">
+  <span>© {{ site.time | date: "%Y" }} {{ site.title }}</span>
+  {%- if active_arr.size > 1 %}
+  <nav class="footer-langs" aria-label="{{ t.filter_label }}" data-i18n-aria="filter_label">
+    {%- for l in active_arr %}
+    <a href="{{ '/blog/' | append: l | append: '/' | relative_url }}" hreflang="{{ l }}" lang="{{ l }}">{{ site.data.i18n[l].lang_name }}</a>
+    {%- endfor %}
+  </nav>
+  {%- endif %}
+</footer>
+<script type="application/json" id="i18n-data">{{ site.data.i18n | jsonify }}</script>
 </body>
 </html>

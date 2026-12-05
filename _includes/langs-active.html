@@ -1,0 +1,16 @@
+{%- comment -%}
+  記事が 1 件以上ある言語 / 글이 1개 이상 있는 언어 / Languages that have at least one post
+  Sets: active_arr (array like ["ja","en"]), active_langs (string like "ja,en,")
+{%- endcomment -%}
+{%- assign al_all = "ja,ko,en" | split: "," -%}
+{%- assign al_site = site.lang | default: "ja" -%}
+{%- assign active_langs = "" -%}
+{%- for l in al_all -%}
+  {%- assign al_found = false -%}
+  {%- for p in site.posts -%}
+    {%- assign al_pl = p.lang | default: al_site -%}
+    {%- if al_pl == l -%}{%- assign al_found = true -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+  {%- if al_found -%}{%- assign active_langs = active_langs | append: l | append: "," -%}{%- endif -%}
+{%- endfor -%}
+{%- assign active_arr = active_langs | split: "," -%}

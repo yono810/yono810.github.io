@@ -1,16 +1,29 @@
 ---
 layout: blog
 ---
+{%- assign ui = page.lang | default: site.lang | default: "ja" %}{%- assign t = site.data.i18n[ui] %}
 <article class="post">
   <h1>{{ page.title }}</h1>
   <p class="meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y.%m.%d" }}</time>{% if page.tags.size > 0 %} · {{ page.tags | join: ", " }}{% endif %}</p>
 {%- if page.summary %}
   <p class="summary">{{ page.summary }}</p>
 {%- endif %}
+{%- comment -%} 別の言語で書かれた同じ記事（front matter の ref が同じ）/ 다른 언어로 쓴 같은 글(front matter의 ref가 같음) / same article in other languages (same `ref`) {%- endcomment -%}
+{%- include post-group.html ref=page.ref %}
+{%- if hl_group.size > 1 %}
+  <nav class="translations" aria-label="{{ t.also_in }}">
+    <span class="translations-label" data-i18n="also_in">{{ t.also_in }}</span>
+    {%- for p in hl_group %}
+      {%- assign p_lang = p.lang | default: site.lang | default: "ja" %}
+      {%- if p.url != page.url %}
+    <a href="{{ p.url | relative_url }}" hreflang="{{ p_lang }}" lang="{{ p_lang }}" title="{{ p.title | escape }}">{{ site.data.i18n[p_lang].lang_name }}</a>
+      {%- endif %}
+    {%- endfor %}
+  </nav>
+{%- endif %}
   <div class="content">{{ content }}</div>
 </article>
-{%- assign ui = page.lang | default: site.lang | default: "ja" %}{%- assign t = site.data.i18n[ui] %}
-<p class="back"><a href="{{ '/blog/' | relative_url }}">{{ t.back_to_list }}</a></p>
+<p class="back"><a href="{{ '/blog/' | relative_url }}" data-i18n="back_to_list">{{ t.back_to_list }}</a></p>
 {% if site.comments_endpoint != "" %}
 <script src="{{ '/blog/comments.js' | relative_url }}" data-post="{{ page.url }}" data-endpoint="{{ site.comments_endpoint }}" defer></script>
 <script src="{{ '/blog/stats.js' | relative_url }}" data-post="{{ page.url }}" data-endpoint="{{ site.comments_endpoint }}" defer></script>

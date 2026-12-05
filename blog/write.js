@@ -25,7 +25,8 @@
    * 화면 문구는 한국어가 원문이고, T('한국어 원문')이 日本語 번역을 돌려준다. 번역이 없으면 원문이 그대로 나온다.
    * 언어는 이 브라우저에 기억된다(bw.lang). 바꾸면 화면을 다시 불러온다. */
   var UI = (function () { var v = null; try { v = localStorage.getItem('bw.lang'); } catch (e) {} return v === 'ko' ? 'ko' : 'ja'; })();
-  var SITE_LANG = DS.sitelang === 'ko' ? 'ko' : 'ja';   // 언어 표시가 없는 예전 글의 기본 언어
+  var SITE_LANG = (DS.sitelang === 'ko' || DS.sitelang === 'en') ? DS.sitelang : 'ja';   // 언어 표시가 없는 예전 글의 기본 언어
+  var POST_LANGS = ['ja', 'ko', 'en'];   // 글에 쓸 수 있는 언어(화면 언어와는 별개) / 記事に使える言語（画面の言語とは別）
   var JA = {
     "키가 올바르지 않습니다.": "キーが正しくありません。",
     "키를 여러 번 틀려 잠시 잠겼습니다. 10분 뒤 다시 시도하세요.": "キーを何度も間違えたため、一時的にロックされました。10分後にもう一度お試しください。",
@@ -187,7 +188,11 @@
     "여기에 바로 쓰세요. ## 제목, - 목록, > 인용도 입력됩니다. 사진은 끌어놓거나 붙여넣을 수 있습니다.": "ここにそのまま書いてください。## 見出し、- 箇条書き、> 引用も入力できます。写真はドラッグ＆ドロップや貼り付けで入れられます。",
     "마크다운 방식에서 고칠 수 있어요": "Markdown方式で編集できます",
     "표시 언어": "表示言語",
-    "이 글의 언어": "この記事の言語"
+    "이 글의 언어": "この記事の言語",
+    "번역 묶음": "翻訳グループ",
+    "같은 글의 다른 언어판과 같은 이름을 쓰세요 (예: hello). 비워도 됩니다.": "同じ記事の別言語版と同じ名前を付けます（例: hello）。空でもかまいません。",
+    "번역 묶음 이름": "翻訳グループ名",
+    "영문 소문자·숫자·하이픈": "半角小文字・数字・ハイフン"
   };
   function T(ko) { return UI === 'ko' ? ko : (JA[ko] !== undefined ? JA[ko] : ko); }
   document.documentElement.lang = UI;
@@ -259,7 +264,8 @@
   }
 
   /* ====================== 마크다운 ↔ 글 ====================== */
-  var KNOWN = /^(layout|lang|title|tags|summary|last_modified_at)\s*:/;
+  var KNOWN = /^(layout|lang|ref|title|tags|summary|last_modified_at)\s*:/;
+  function cleanRef(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
 
   function unq(v) {
     v = String(v).trim();
@@ -269,13 +275,14 @@
   }
   function parsePost(text) {
     var m = String(text).replace(/\r\n?/g, '\n').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-    var out = { title: '', lang: '', tags: [], summary: '', extra: [], body: '' };
+    var out = { title: '', lang: '', ref: '', tags: [], summary: '', extra: [], body: '' };
     if (!m) { out.body = String(text).trim(); return out; }
     m[1].split('\n').forEach(function (line) {
       var k = line.match(/^(\w+)\s*:\s*(.*)$/);
       if (!k || !KNOWN.test(line)) { if (line.trim()) out.extra.push(line); return; }
       if (k[1] === 'title') out.title = unq(k[2]);
-      else if (k[1] === 'lang') out.lang = unq(k[2]) === 'ko' ? 'ko' : (unq(k[2]) === 'ja' ? 'ja' : '');
+      else if (k[1] === 'lang') out.lang = POST_LANGS.indexOf(unq(k[2])) >= 0 ? unq(k[2]) : '';
+      else if (k[1] === 'ref') out.ref = cleanRef(unq(k[2]));
       else if (k[1] === 'summary') out.summary = unq(k[2]);
       else if (k[1] === 'tags') {
         var v = k[2].trim();
@@ -288,7 +295,8 @@
   }
   function buildPost(f, isEdit) {
     var fm = ['---', 'layout: blog-post'];
-    if (f.lang === 'ja' || f.lang === 'ko') fm.push('lang: ' + f.lang);
+    if (POST_LANGS.indexOf(f.lang) >= 0) fm.push('lang: ' + f.lang);
+    if (f.ref) fm.push('ref: ' + JSON.stringify(f.ref));   // 같은 글의 번역판을 묶는 이름 / hreflang(검색엔진용 언어 연결)에 쓰인다
     fm.push('title: ' + JSON.stringify(f.title));
     if (f.tags.length) fm.push('tags: [' + f.tags.map(function (t) { return JSON.stringify(t); }).join(', ') + ']');
     if (f.summary) fm.push('summary: ' + JSON.stringify(f.summary));
@@ -480,8 +488,9 @@
   // 표시 언어 전환 버튼: 지금 언어가 日本語이면 '한국어'를, 한국어이면 '日本語'를 보여 준다(누르면 그 언어로 바뀜).
   function makeLangBtn() { return el('button', { type: 'button', class: 'w-ghost w-langbtn', text: UI === 'ja' ? '한국어' : '日本語', title: T('표시 언어'), 'aria-label': T('표시 언어') }); }
   var langBtn = makeLangBtn(), langBtn2 = makeLangBtn();
-  var langSel = el('select', { 'aria-label': T('이 글의 언어') }, [el('option', { value: 'ja', text: '日本語' }), el('option', { value: 'ko', text: '한국어' })]);
+  var langSel = el('select', { 'aria-label': T('이 글의 언어') }, [el('option', { value: 'ja', text: '日本語' }), el('option', { value: 'ko', text: '한국어' }), el('option', { value: 'en', text: 'English' })]);
   langSel.value = UI;
+  var refIn = el('input', { type: 'text', maxlength: '80', placeholder: T('영문 소문자·숫자·하이픈'), title: T('같은 글의 다른 언어판과 같은 이름을 쓰세요 (예: hello). 비워도 됩니다.'), 'aria-label': T('번역 묶음 이름'), autocapitalize: 'off', spellcheck: 'false' });
   var statusEl = el('span', { class: 'w-status', role: 'status' });
   var publishBtn = el('button', { type: 'button', class: 'w-primary', text: T('발행'), title: T('발행 (Ctrl/⌘ + Enter)') });
   var modeVis = el('button', { type: 'button', class: 'w-segb', text: T('✍ 바로 쓰기'), title: T('보이는 그대로 쓰면 자동으로 마크다운이 됩니다') });
@@ -503,6 +512,7 @@
   var meta = el('div', { class: 'w-meta' }, [
     field(T('날짜'), dateIn),
     field(T('언어'), langSel),
+    field(T('번역 묶음'), refIn),
     (function (f) { f.className += ' w-slugfield'; return f; })(field(T('주소'), slugIn, slugHint)),
     el('div', { class: 'w-field w-tagfield' }, [el('span', { class: 'w-label', text: T('태그') }), tagsBox])
   ]);
@@ -615,6 +625,7 @@
     return {
       title: titleIn.value.trim(),
       lang: langSel.value,
+      ref: cleanRef(refIn.value),
       date: dateIn.value,
       slug: slugIn.value.trim(),
       tags: tags.slice(),
@@ -625,7 +636,7 @@
   }
   function snap() {
     var f = readFields();
-    return JSON.stringify([f.title, f.lang, f.date, f.slug, f.tags, f.summary, f.body]);
+    return JSON.stringify([f.title, f.lang, f.ref, f.date, f.slug, f.tags, f.summary, f.body]);
   }
   function isDirty() { return snap() !== snapshot; }
   function markClean() { snapshot = snap(); updateStatus(); }
@@ -1497,7 +1508,7 @@
     draftTimer = setTimeout(function () {
       var f = readFields();
       if (!f.title && !f.body && !f.summary && !f.tags.length) { LS.del('draft'); draftAt = ''; updateStatus(); return; }
-      LS.set('draft', JSON.stringify({ title: f.title, lang: f.lang, tags: f.tags, summary: f.summary, body: f.body, slug: f.slug, touched: slugTouched }));
+      LS.set('draft', JSON.stringify({ title: f.title, lang: f.lang, ref: f.ref, tags: f.tags, summary: f.summary, body: f.body, slug: f.slug, touched: slugTouched }));
       draftAt = kstTime(); updateStatus();
     }, 500);
   }
@@ -1507,7 +1518,8 @@
     try {
       var d = JSON.parse(raw);
       titleIn.value = d.title || ''; summaryIn.value = d.summary || ''; bodyIn.value = d.body || '';
-      langSel.value = d.lang === 'ko' ? 'ko' : (d.lang === 'ja' ? 'ja' : UI);
+      langSel.value = POST_LANGS.indexOf(d.lang) >= 0 ? d.lang : UI;
+      refIn.value = d.ref || '';
       slugIn.value = d.slug || ''; slugTouched = !!d.touched; setTags(Array.isArray(d.tags) ? d.tags : []);
       return !!(d.title || d.body || d.summary);
     } catch (e) { return false; }
@@ -1517,7 +1529,7 @@
   function blank() {
     editing = null; slugTouched = false; draftAt = '';
     titleIn.value = ''; summaryIn.value = ''; bodyIn.value = ''; slugIn.value = '';
-    setTags([]); dateIn.value = kstDate(); langSel.value = UI;
+    setTags([]); dateIn.value = kstDate(); langSel.value = UI; refIn.value = '';
     postSel.value = ''; selValue = '';
     noticeEl.hidden = true;
     LS.del('draft');
@@ -1597,7 +1609,7 @@
       var p = parsePost(j.content);
       editing = { path: j.path, sha: j.sha, extra: p.extra };
       var m = path.match(/^_posts\/(\d{4}-\d{2}-\d{2})-(.+)\.md$/);
-      dateIn.value = m[1]; slugIn.value = m[2]; slugTouched = true; langSel.value = p.lang || SITE_LANG;
+      dateIn.value = m[1]; slugIn.value = m[2]; slugTouched = true; langSel.value = p.lang || SITE_LANG; refIn.value = p.ref || '';
       titleIn.value = p.title; summaryIn.value = p.summary; bodyIn.value = p.body; setTags(p.tags);
       selValue = path; noticeEl.hidden = true;
       setMode(); changed(); markClean();
@@ -1666,6 +1678,7 @@
   langBtn.addEventListener('click', switchUi);
   langBtn2.addEventListener('click', switchUi);
   langSel.addEventListener('change', changed);
+  refIn.addEventListener('input', changed);
   function onBeforeUnload(e) {
     if (!app.hidden && isDirty() && (editing || snap().length > 60)) { e.preventDefault(); e.returnValue = ''; }
   }

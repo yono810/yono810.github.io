@@ -7,7 +7,7 @@ wide: true
 ---
 <div id="writer" class="writer"><noscript>JavaScript が必要です。/ 글쓰기에는 JavaScript가 필요합니다.</noscript></div>
 {% if site.comments_endpoint != "" %}
-<script src="{{ '/blog/write.js' | relative_url }}" data-endpoint="{{ site.comments_endpoint }}" data-baseurl="{{ site.baseurl }}" data-sitelang="{{ site.lang }}" defer></script>
+<script src="{{ '/blog/write.js' | relative_url }}" data-endpoint="{{ site.comments_endpoint }}" data-baseurl="{{ site.baseurl }}" data-sitelang="{{ site.lang | default: 'ja' }}" defer></script>
 {% else %}
 <p>_config.yml の <code>comments_endpoint</code> に Apps Script のウェブアプリURLを入れると、書く画面が使えます。<br>_config.yml의 <code>comments_endpoint</code>에 Apps Script 웹 앱 주소를 넣어야 글쓰기를 쓸 수 있습니다.</p>
 {% endif %}

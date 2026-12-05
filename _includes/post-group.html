@@ -1,0 +1,26 @@
+{%- comment -%}
+  翻訳グループ / 번역 묶음 / Translation group
+  Usage: {% include post-group.html ref=page.ref %}
+  Sets (visible to the caller):
+    hl_group : posts sharing the same `ref` (empty if none or only one post)
+    hl_def   : URL of the x-default version (prefers site.lang, then en, ja, ko)
+{%- endcomment -%}
+{%- assign hl_group = "" | split: "," -%}
+{%- assign hl_def = "" -%}
+{%- if include.ref and include.ref != "" -%}
+  {%- assign hl_found = site.posts | where: "ref", include.ref -%}
+  {%- if hl_found.size > 1 -%}
+    {%- assign hl_group = hl_found -%}
+    {%- assign hl_site_lang = site.lang | default: "ja" -%}
+    {%- assign hl_pref = hl_site_lang | append: ",en,ja,ko" | split: "," -%}
+    {%- for pl in hl_pref -%}
+      {%- if hl_def == "" -%}
+        {%- for p in hl_group -%}
+          {%- assign p_lang = p.lang | default: hl_site_lang -%}
+          {%- if p_lang == pl and hl_def == "" -%}{%- assign hl_def = p.url -%}{%- endif -%}
+        {%- endfor -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- if hl_def == "" -%}{%- assign hl_first = hl_group | first -%}{%- assign hl_def = hl_first.url -%}{%- endif -%}
+  {%- endif -%}
+{%- endif -%}

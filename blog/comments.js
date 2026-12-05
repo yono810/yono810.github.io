@@ -17,9 +17,25 @@
   var POST = DS.post || location.pathname;
   if (!ENDPOINT) return;
 
-  /* 表示言語: <html lang> に従う（ja 既定 / ko）。記事ごとに front matter の lang で切り替わる。 */
-  var LANG = String(document.documentElement.lang || 'ja').slice(0, 2) === 'ko' ? 'ko' : 'ja';
+  /* 表示言語: blog/i18n.js が決めた訪問者の言語 window.BLOG_UI（ブラウザ設定 or プルダウン）。なければ <html lang>。ja / ko / en */
+  var LANG = String(window.BLOG_UI || document.documentElement.lang || 'ja').slice(0, 2);
+  if (LANG !== 'ko' && LANG !== 'en') LANG = 'ja';
   var MSG = {
+    en: {
+      comments: 'Comments', loading: 'Loading comments…', name: 'Name (nickname)', nameLabel: 'Name',
+      textPh: 'Leave a comment', textLabel: 'Comment', keyPh: 'Author key', keyLabel: 'Author key', keySummary: 'Author check',
+      submit: 'Post comment', hint: 'No sign-in needed. Links are not allowed, and inappropriate comments may be hidden.',
+      badge: 'Author', none: 'No comments yet.', loadFail: 'Could not load comments.',
+      wait: ' seconds until you can post again.', saving: 'Saving…', done: 'Posted.', saveFail: 'Could not save. Please try again in a moment.',
+      err: {
+        'missing field': 'Please enter your name and a comment.',
+        'too short': 'The comment is too short.',
+        'too fast': 'Submitted too quickly. Please try again in a moment.',
+        'links not allowed': 'Links (URLs) are not allowed.',
+        'too many requests': 'Too many requests. Please try again in a moment.',
+        'duplicate': 'You already posted the same comment.'
+      }
+    },
     ja: {
       comments: 'コメント', loading: 'コメントを読み込み中…', name: '名前（ニックネーム）', nameLabel: '名前',
       textPh: 'コメントを残してください', textLabel: 'コメント内容', keyPh: '投稿者キー', keyLabel: '投稿者キー', keySummary: '投稿者の確認',
@@ -76,10 +92,9 @@
     var d = new Date(iso);
     if (isNaN(d)) return '';
     try {
-      return d.toLocaleString(LANG === 'ko' ? 'ko-KR' : 'ja-JP', {
-        timeZone: LANG === 'ko' ? 'Asia/Seoul' : 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit',
-        hour: '2-digit', minute: '2-digit', hour12: false
-      });
+      var opt = { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false };
+      if (LANG !== 'en') opt.timeZone = LANG === 'ko' ? 'Asia/Seoul' : 'Asia/Tokyo';   // en は訪問者の現地時間 / en은 방문자의 현지 시간
+      return d.toLocaleString(LANG === 'ko' ? 'ko-KR' : (LANG === 'en' ? 'en-US' : 'ja-JP'), opt);
     } catch (e) { return d.toISOString().slice(0, 16).replace('T', ' '); }
   }
 

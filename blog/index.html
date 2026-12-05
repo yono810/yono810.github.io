@@ -5,38 +5,20 @@ layout: blog
 <section id="popular" class="popular" data-base="{{ site.baseurl }}" hidden></section>
 <script type="application/json" id="post-index">[{% for post in site.posts %}{"u":{{ post.url | jsonify }},"t":{{ post.title | jsonify }}}{% unless forloop.last %},{% endunless %}{% endfor %}]</script>
 {%- endif %}
+{%- include lang-tabs.html %}
 <ul class="post-list">
-{% for post in paginator.posts %}
-  {%- comment -%} 代表写真: front matter の thumbnail（例 /blog/assets/img/2026-12/x.webp）が優先、なければ本文の最初の写真 / 대표 사진: thumbnail 우선, 없으면 본문의 첫 사진 {%- endcomment -%}
-  {%- assign thumb = '' -%}
-  {%- if post.thumbnail -%}
-    {%- assign thumb = post.thumbnail | relative_url -%}
-  {%- else -%}
-    {%- assign imgs = post.content | split: '<img ' -%}
-    {%- if imgs.size > 1 -%}
-      {%- assign srcs = imgs[1] | split: 'src="' -%}
-      {%- if srcs.size > 1 -%}{%- assign thumb = srcs[1] | split: '"' | first -%}{%- endif -%}
-    {%- endif -%}
-  {%- endif %}
-  <li data-post="{{ post.url }}">
-    <div class="item-main">
-      <a class="item-title" href="{{ post.url | relative_url }}" lang="{{ post.lang | default: site.lang }}">{{ post.title }}</a>
-      <div class="item-meta"><span class="date">{{ post.date | date: "%Y.%m.%d" }}</span>{% if post.lang and post.lang != site.lang %}<span class="lang-tag">{{ post.lang | upcase }}</span>{% endif %}</div>
-    </div>
-    {%- if thumb != '' %}
-    <a class="thumb" href="{{ post.url | relative_url }}" tabindex="-1" aria-hidden="true"><img src="{{ thumb }}" alt="" width="72" height="72" loading="lazy" decoding="async"></a>
-    {%- endif %}
-  </li>
-{% endfor %}
+{%- for post in paginator.posts %}
+  {%- include post-item.html post=post %}
+{%- endfor %}
 </ul>
 {%- if paginator.total_pages > 1 %}
 {%- assign ui = site.lang | default: "ja" %}{%- assign t = site.data.i18n[ui] %}
-<nav class="pager" aria-label="{{ t.pager_label }}">
+<nav class="pager" aria-label="{{ t.pager_label }}" data-i18n-aria="pager_label">
   {%- if paginator.page > 1 %}
     {%- if paginator.page == 2 %}{% assign prev_path = '/blog/' %}{% else %}{% capture prev_path %}/blog/page{{ paginator.page | minus: 1 }}/{% endcapture %}{% endif %}
-  <a class="pager-prev" href="{{ prev_path | relative_url }}" rel="prev">{{ t.pager_newer }}</a>
+  <a class="pager-prev" href="{{ prev_path | relative_url }}" rel="prev" data-i18n="pager_newer">{{ t.pager_newer }}</a>
   {%- else %}
-  <span class="pager-prev is-off">{{ t.pager_newer }}</span>
+  <span class="pager-prev is-off" data-i18n="pager_newer">{{ t.pager_newer }}</span>
   {%- endif %}
   <span class="pager-pages">
   {%- for n in (1..paginator.total_pages) %}
@@ -49,9 +31,9 @@ layout: blog
   {%- endfor %}
   </span>
   {%- if paginator.page < paginator.total_pages %}
-  <a class="pager-next" href="{{ '/blog/page' | append: paginator.next_page | append: '/' | relative_url }}" rel="next">{{ t.pager_older }}</a>
+  <a class="pager-next" href="{{ '/blog/page' | append: paginator.next_page | append: '/' | relative_url }}" rel="next" data-i18n="pager_older">{{ t.pager_older }}</a>
   {%- else %}
-  <span class="pager-next is-off">{{ t.pager_older }}</span>
+  <span class="pager-next is-off" data-i18n="pager_older">{{ t.pager_older }}</span>
   {%- endif %}
 </nav>
 {%- endif %}

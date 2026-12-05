@@ -2,10 +2,41 @@
 layout: null
 ---
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+{%- comment -%} 別言語版（front matter の ref が同じ記事）は xhtml:link で結ぶ / 다른 언어판(ref가 같은 글)은 xhtml:link로 잇는다 {%- endcomment -%}
 {%- for post in site.posts %}
-  <url><loc>{{ post.url | absolute_url }}</loc><lastmod>{{ post.last_modified_at | default: post.date | date_to_xmlschema }}</lastmod></url>
+  {%- include post-group.html ref=post.ref %}
+  <url>
+    <loc>{{ post.url | absolute_url }}</loc>
+    <lastmod>{{ post.last_modified_at | default: post.date | date_to_xmlschema }}</lastmod>
+  {%- if hl_group.size > 1 %}
+    {%- for p in hl_group %}
+    <xhtml:link rel="alternate" hreflang="{{ p.lang | default: site.lang | default: 'ja' }}" href="{{ p.url | absolute_url }}"/>
+    {%- endfor %}
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{ hl_def | absolute_url }}"/>
+  {%- endif %}
+  </url>
 {%- endfor %}
-  <url><loc>{{ '/blog/' | absolute_url }}</loc></url>
+{%- include langs-active.html %}
+  <url>
+    <loc>{{ '/blog/' | absolute_url }}</loc>
+  {%- if active_arr.size > 1 %}
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{ '/blog/' | absolute_url }}"/>
+    {%- for l in active_arr %}
+    <xhtml:link rel="alternate" hreflang="{{ l }}" href="{{ '/blog/' | append: l | append: '/' | absolute_url }}"/>
+    {%- endfor %}
+  {%- endif %}
+  </url>
+{%- if active_arr.size > 1 %}
+  {%- for l in active_arr %}
+  <url>
+    <loc>{{ '/blog/' | append: l | append: '/' | absolute_url }}</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="{{ '/blog/' | absolute_url }}"/>
+    {%- for l2 in active_arr %}
+    <xhtml:link rel="alternate" hreflang="{{ l2 }}" href="{{ '/blog/' | append: l2 | append: '/' | absolute_url }}"/>
+    {%- endfor %}
+  </url>
+  {%- endfor %}
+{%- endif %}
   <url><loc>{{ '/blog/about/' | absolute_url }}</loc></url>
 </urlset>

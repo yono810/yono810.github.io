@@ -1,0 +1,15 @@
+{%- comment -%}
+  言語タブ / 언어 탭 / Language tabs for post lists. 記事が 2 言語以上あるときだけ表示。 / 글이 2개 언어 이상일 때만 표시. / Shown only when posts exist in 2+ languages.
+  いずれも通常のリンクなので検索エンジンにも見えます。 / 모두 일반 링크라 검색엔진도 따라갈 수 있습니다. / All plain links, so crawlers can follow them.
+{%- endcomment -%}
+{%- include langs-active.html -%}
+{%- if active_arr.size > 1 -%}
+{%- assign lt_ui = page.lang | default: site.lang | default: "ja" -%}
+{%- assign lt = site.data.i18n[lt_ui] -%}
+<nav class="lang-tabs" aria-label="{{ lt.filter_label }}" data-i18n-aria="filter_label">
+  <a href="{{ '/blog/' | relative_url }}" data-i18n="all_languages"{% unless page.lang_list %} aria-current="page"{% endunless %}>{{ lt.all_languages }}</a>
+  {%- for l in active_arr %}
+  <a href="{{ '/blog/' | append: l | append: '/' | relative_url }}" hreflang="{{ l }}" lang="{{ l }}"{% if page.lang_list and page.lang == l %} aria-current="page"{% endif %}>{{ site.data.i18n[l].lang_name }}</a>
+  {%- endfor %}
+</nav>
+{%- endif -%}

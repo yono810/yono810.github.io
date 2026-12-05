@@ -1,0 +1,19 @@
+{%- comment -%}  1 つの言語の記事一覧 / 한 언어의 글 목록 / Post list for one language (page.lang). ページ送りなし / 페이지 나눔 없음 / not paginated.  {%- endcomment -%}
+{%- assign ll_ui = page.lang | default: site.lang | default: "ja" -%}
+{%- assign ll_t = site.data.i18n[ll_ui] -%}
+{%- assign ll_n = 0 -%}
+<ul class="post-list">
+{%- for post in site.posts -%}
+  {%- assign ll_pl = post.lang | default: site.lang | default: "ja" -%}
+  {%- if ll_pl == ll_ui -%}
+    {%- assign ll_n = ll_n | plus: 1 -%}
+    {%- include post-item.html post=post hide_tag=true -%}
+  {%- endif -%}
+{%- endfor -%}
+</ul>
+{%- if ll_n == 0 %}
+<p class="empty" lang="{{ ll_ui }}">{{ ll_t.no_posts }}</p>
+{%- endif %}
+{%- if site.comments_endpoint != "" %}
+<script src="{{ '/blog/stats.js' | relative_url }}" data-endpoint="{{ site.comments_endpoint }}" defer></script>
+{%- endif %}

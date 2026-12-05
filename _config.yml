@@ -8,6 +8,9 @@
 title: yono's note
 # ★2 ブログの一言説明（検索結果にも出ます）/ 한 줄 설명 (검색 결과에도 표시)
 description: ゆっくり積み重ねる記録
+# 言語ごとの一言説明（任意。空ならdescriptionを使います）/ 언어별 한 줄 설명(선택, 비우면 description 사용) / Per-language tagline (optional; falls back to description)
+description_ko: 천천히 쌓아 가는 기록
+description_en: Notes, slowly piled up
 
 # ★3 サイトのアドレス / 사이트 주소  例: "https://yamada-hanako.github.io"
 #    ユーザー名(GitHub)に置き換えてください / GitHub 사용자 이름으로 바꾸세요
@@ -16,8 +19,10 @@ url: "https://yono810.github.io"
 # 저장소 이름이 「사용자이름.github.io」이면 그대로 비워 두고, 다르면 "/저장소이름"
 baseurl: ""
 
-# ブログの基本言語 ja（日本語）または ko（韓国語）。記事ごとに変えることもできます。
-# 블로그 기본 언어: ja 또는 ko. 글마다 따로 지정할 수도 있습니다.
+# ブログの基本言語 ja（日本語）/ ko（韓国語）/ en（英語）。記事ごとに変えることもできます。
+#   訪問者の画面の文言は、ブラウザの言語（日本語・韓国語・英語）に自動で合わせます。ここは「対応外の言語のとき」と記事の既定の言語です。
+# 블로그 기본 언어: ja / ko / en. 글마다 따로 지정할 수도 있습니다.
+#   방문자 화면의 문구는 브라우저 언어(일본어·한국어·영어)에 자동으로 맞춥니다. 여기는 '지원하지 않는 언어일 때'와 글의 기본 언어입니다.
 lang: ja
 
 # ★4 Apps Script のウェブアプリURL（コメント・書く画面・閲覧数の共用）。

@@ -1,0 +1,25 @@
+{%- comment -%}
+  記事一覧の 1 行 / 글 목록의 한 줄 / One row of a post list.   Usage: {% include post-item.html post=post %}  (hide_tag=true で言語タグを隠す)
+  代表写真: front matter の thumbnail 優先、なければ本文の最初の写真 / 대표 사진: thumbnail 우선, 없으면 본문의 첫 사진
+{%- endcomment -%}
+{%- assign pi = include.post -%}
+{%- assign pi_lang = pi.lang | default: site.lang | default: "ja" -%}
+{%- assign thumb = '' -%}
+{%- if pi.thumbnail -%}
+  {%- assign thumb = pi.thumbnail | relative_url -%}
+{%- else -%}
+  {%- assign imgs = pi.content | split: '<img ' -%}
+  {%- if imgs.size > 1 -%}
+    {%- assign srcs = imgs[1] | split: 'src="' -%}
+    {%- if srcs.size > 1 -%}{%- assign thumb = srcs[1] | split: '"' | first -%}{%- endif -%}
+  {%- endif -%}
+{%- endif %}
+  <li data-post="{{ pi.url }}" data-lang="{{ pi_lang }}">
+    <div class="item-main">
+      <a class="item-title" href="{{ pi.url | relative_url }}" lang="{{ pi_lang }}">{{ pi.title }}</a>
+      <div class="item-meta"><span class="date">{{ pi.date | date: "%Y.%m.%d" }}</span>{% unless include.hide_tag %}{% if pi_lang != site.lang %}<span class="lang-tag">{{ pi_lang | upcase }}</span>{% endif %}{% endunless %}</div>
+    </div>
+    {%- if thumb != '' %}
+    <a class="thumb" href="{{ pi.url | relative_url }}" tabindex="-1" aria-hidden="true"><img src="{{ thumb }}" alt="" width="72" height="72" loading="lazy" decoding="async"></a>
+    {%- endif %}
+  </li>

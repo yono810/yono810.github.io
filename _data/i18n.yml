@@ -1,8 +1,15 @@
-# 画面の固定文言 / 화면의 고정 문구
-# 記事ごとに front matter の `lang: ja` または `lang: ko` を書くと、その記事のページはその言語の文言になります。
-# 글마다 front matter에 `lang: ja` 또는 `lang: ko`를 쓰면 그 글 페이지는 해당 언어 문구가 됩니다.
+# 画面の固定文言 / 화면의 고정 문구 / Fixed UI strings  (ja · ko · en)
+# 記事ごとに front matter の `lang: ja` / `ko` / `en` を書くと、その記事のページはその言語になります（検索エンジン向けの静的な言語）。
+# 訪問者の画面（メニューなどの文言）は、ブラウザの言語に合わせて blog/i18n.js が自動で切り替え、ヘッダーのプルダウンでも変えられます。
+# 글마다 front matter에 `lang: ja|ko|en`을 쓰면 그 글 페이지의 언어(검색엔진이 읽는 정적 언어)가 됩니다.
+# 방문자 화면의 메뉴 문구는 브라우저 언어에 맞춰 blog/i18n.js가 자동으로 바꾸며, 헤더의 풀다운으로도 바꿀 수 있습니다.
+# Each post sets `lang: ja|ko|en` (the static language search engines read). Menu text is switched per visitor by blog/i18n.js
+# (browser language by default, or the dropdown in the header).
+#
+# 新しい文言を足すときは 3 言語ぶん書きます。 / 새 문구를 추가할 때는 3개 언어를 모두 쓰세요. / Add every new string in all 3 languages.
 ja:
   locale: ja_JP
+  lang_name: 日本語
   nav_posts: 記事
   nav_about: このブログについて
   back_to_list: ← 記事一覧
@@ -10,8 +17,19 @@ ja:
   pager_newer: ← 新しい記事
   pager_older: 前の記事 →
   page_unit: ページ
+  ui_language: 表示言語
+  all_languages: すべて
+  filter_label: 記事の言語
+  also_in: ほかの言語で読む
+  this_lang_only: この言語の記事
+  views: "閲覧 "
+  comments: "コメント "
+  popular: 人気の記事
+  no_posts: この言語の記事はまだありません。
+  languages_footer: 言語
 ko:
   locale: ko_KR
+  lang_name: 한국어
   nav_posts: 글
   nav_about: 소개
   back_to_list: ← 글 목록
@@ -19,3 +37,33 @@ ko:
   pager_newer: ← 최근 글
   pager_older: 이전 글 →
   page_unit: 페이지
+  ui_language: 표시 언어
+  all_languages: 전체
+  filter_label: 글 언어
+  also_in: 다른 언어로 읽기
+  this_lang_only: 이 언어의 글
+  views: "조회 "
+  comments: "댓글 "
+  popular: 인기 글
+  no_posts: 이 언어의 글이 아직 없습니다.
+  languages_footer: 언어
+en:
+  locale: en_US
+  lang_name: English
+  nav_posts: Posts
+  nav_about: About
+  back_to_list: ← All posts
+  pager_label: Post list pages
+  pager_newer: ← Newer posts
+  pager_older: Older posts →
+  page_unit: ""
+  ui_language: Language
+  all_languages: All
+  filter_label: Post language
+  also_in: Read in another language
+  this_lang_only: Posts in this language
+  views: "Views "
+  comments: "Comments "
+  popular: Popular posts
+  no_posts: No posts in this language yet.
+  languages_footer: Languages

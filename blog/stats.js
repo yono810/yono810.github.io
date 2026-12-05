@@ -38,10 +38,16 @@
     if (text != null) n.textContent = text;
     return n;
   }
-  // 表示言語は <html lang> に従う（ja 既定 / ko）
-  var LANG = String(document.documentElement.lang || 'ja').slice(0, 2) === 'ko' ? 'ko' : 'ja';
-  var TXT = LANG === 'ko' ? { views: '조회 ', comments: '댓글 ', popular: '인기 글' } : { views: '閲覧 ', comments: 'コメント ', popular: '人気の記事' };
-  function num(n) { return Number(n || 0).toLocaleString(LANG === 'ko' ? 'ko-KR' : 'ja-JP'); }
+  // 表示言語: blog/i18n.js が決めた訪問者の言語 window.BLOG_UI。なければ <html lang>。ja / ko / en
+  var LANG = String(window.BLOG_UI || document.documentElement.lang || 'ja').slice(0, 2);
+  if (LANG !== 'ko' && LANG !== 'en') LANG = 'ja';
+  var TXTS = {
+    ja: { views: '閲覧 ', comments: 'コメント ', popular: '人気の記事' },
+    ko: { views: '조회 ', comments: '댓글 ', popular: '인기 글' },
+    en: { views: 'Views ', comments: 'Comments ', popular: 'Popular posts' }
+  };
+  var TXT = TXTS[LANG];
+  function num(n) { return Number(n || 0).toLocaleString(LANG === 'ko' ? 'ko-KR' : (LANG === 'en' ? 'en-US' : 'ja-JP')); }
   function label(s) { return TXT.views + num(s.v) + ' · ' + TXT.comments + num(s.c); }
 
   /* ---------- 통계 가져오기 (1분 캐시) ---------- */
