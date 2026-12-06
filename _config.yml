@@ -5,7 +5,7 @@
 # ============================================================
 
 # ★1 ブログの名前 / 블로그 이름
-title: yono's note
+title: つらつら雑記帖
 # ★2 ブログの一言説明（検索結果にも出ます）/ 한 줄 설명 (검색 결과에도 표시)
 description: ゆっくり積み重ねる記録
 # 言語ごとの一言説明（任意。空ならdescriptionを使います）/ 언어별 한 줄 설명(선택, 비우면 description 사용) / Per-language tagline (optional; falls back to description)
