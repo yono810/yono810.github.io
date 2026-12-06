@@ -80,4 +80,4 @@ last_modified_at: 2026-12-07
 
 そして最後に一冊、本を買って帰ろうと思う。
 
-{% include figure.html src="/blog/assets/img/2026-12/img-mxbztio6wd0r.webp" alt="" size="50" align="left" iw="1200" ih="1600" %}
+{% include figure.html src="/blog/assets/img/2026-12/img-mxbztio6wd0r.webp" alt="" size="80" align="left" iw="1200" ih="1600" %}
