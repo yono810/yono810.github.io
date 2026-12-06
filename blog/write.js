@@ -192,7 +192,32 @@
     "번역 묶음": "翻訳グループ",
     "같은 글의 다른 언어판과 같은 이름을 쓰세요 (예: hello). 비워도 됩니다.": "同じ記事の別言語版と同じ名前を付けます（例: hello）。空でもかまいません。",
     "번역 묶음 이름": "翻訳グループ名",
-    "영문 소문자·숫자·하이픈": "半角小文字・数字・ハイフン"
+    "영문 소문자·숫자·하이픈": "半角小文字・数字・ハイフン",
+    "복원": "元に戻す",
+    "글 삭제": "記事を削除",
+    "이 글을 삭제하고 사이트에서 내립니다 (파일은 남아서 복원할 수 있습니다)": "この記事を削除してサイトから外します（ファイルは残るので元に戻せます）",
+    "삭제한 글을 사이트에 다시 보이게 합니다": "削除した記事をサイトにまた表示します",
+    "이 글을 삭제할까요?\n사이트에서는 사라지지만 글 파일은 저장소에 남아 있어서, 나중에 [복원]으로 되살릴 수 있습니다.": "この記事を削除しますか？\nサイトからは消えますが、記事のファイルはリポジトリに残るので、あとで［元に戻す］で復活できます。",
+    "이 글을 복원할까요? 사이트에 다시 보입니다.": "この記事を元に戻しますか？サイトにまた表示されます。",
+    "(저장하지 않은 변경 내용도 함께 저장됩니다)": "（保存していない変更も一緒に保存されます）",
+    "처리하는 중…": "処理中…",
+    "삭제했습니다. 사이트에서는 1~2분 뒤 사라집니다. 되돌리려면 [복원]을 누르세요.": "削除しました。サイトからは1〜2分後に消えます。元に戻すには［元に戻す］を押してください。",
+    "복원했습니다. 사이트에는 1~2분 뒤 다시 보입니다.": "元に戻しました。サイトには1〜2分後にまた表示されます。",
+    "이 글은 삭제된 상태입니다 (사이트에 보이지 않음). 되살리려면 [복원]을 누르세요.": "この記事は削除された状態です（サイトには表示されません）。復活させるには［元に戻す］を押してください。",
+    "🗑 삭제된 글 (사이트에 안 보임)": "🗑 削除済みの記事（サイトに非表示）",
+    "대표 사진": "代表写真",
+    "★ 대표 사진으로": "★ 代表写真にする",
+    "★ 대표 사진": "★ 代表写真",
+    "이 사진을 글 목록·공유 미리보기의 대표 사진으로 쓰기": "この写真を記事一覧・共有プレビューの代表写真にする",
+    "대표 사진 지정을 풀기 (자동)": "代表写真の指定を外す（自動）",
+    "자동: 본문의 첫 사진": "自動: 本文の最初の写真",
+    "사진 없음 (목록에 썸네일이 나오지 않습니다)": "写真なし（一覧にサムネイルは出ません）",
+    "지정함 (본문에 이 사진이 없습니다)": "指定済み（本文にこの写真はありません）",
+    "지정함": "指定済み",
+    "자동으로 돌리기": "自動に戻す",
+    "대표 사진 미리보기": "代表写真のプレビュー",
+    "대표 사진으로 지정했습니다.": "代表写真に指定しました。",
+    "대표 사진 지정을 풀었습니다. (본문의 첫 사진이 쓰입니다)": "代表写真の指定を外しました。（本文の最初の写真が使われます）"
   };
   function T(ko) { return UI === 'ko' ? ko : (JA[ko] !== undefined ? JA[ko] : ko); }
   document.documentElement.lang = UI;
@@ -264,7 +289,8 @@
   }
 
   /* ====================== 마크다운 ↔ 글 ====================== */
-  var KNOWN = /^(layout|lang|ref|title|tags|summary|last_modified_at)\s*:/;
+  var KNOWN = /^(layout|lang|ref|title|tags|summary|last_modified_at|published|thumbnail)\s*:/;
+  function cleanThumb(v) { v = String(v || '').trim(); return /^\/[\w\-.\/]+$/.test(v) ? v : ''; }
   function cleanRef(v) { return String(v || '').toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80); }
 
   function unq(v) {
@@ -275,7 +301,7 @@
   }
   function parsePost(text) {
     var m = String(text).replace(/\r\n?/g, '\n').match(/^---\n([\s\S]*?)\n---\n?([\s\S]*)$/);
-    var out = { title: '', lang: '', ref: '', tags: [], summary: '', extra: [], body: '' };
+    var out = { title: '', lang: '', ref: '', thumbnail: '', deleted: false, tags: [], summary: '', extra: [], body: '' };
     if (!m) { out.body = String(text).trim(); return out; }
     m[1].split('\n').forEach(function (line) {
       var k = line.match(/^(\w+)\s*:\s*(.*)$/);
@@ -283,6 +309,8 @@
       if (k[1] === 'title') out.title = unq(k[2]);
       else if (k[1] === 'lang') out.lang = POST_LANGS.indexOf(unq(k[2])) >= 0 ? unq(k[2]) : '';
       else if (k[1] === 'ref') out.ref = cleanRef(unq(k[2]));
+      else if (k[1] === 'thumbnail') out.thumbnail = cleanThumb(unq(k[2]));
+      else if (k[1] === 'published') out.deleted = /^(false|no|off|0)$/i.test(unq(k[2]));   // published: false = 삭제(논리삭제) 상태
       else if (k[1] === 'summary') out.summary = unq(k[2]);
       else if (k[1] === 'tags') {
         var v = k[2].trim();
@@ -300,6 +328,8 @@
     fm.push('title: ' + JSON.stringify(f.title));
     if (f.tags.length) fm.push('tags: [' + f.tags.map(function (t) { return JSON.stringify(t); }).join(', ') + ']');
     if (f.summary) fm.push('summary: ' + JSON.stringify(f.summary));
+    if (f.thumbnail) fm.push('thumbnail: ' + JSON.stringify(f.thumbnail));   // 글 목록·공유 미리보기의 대표 사진
+    if (f.deleted) fm.push('published: false');   // 논리삭제: 파일은 남기고 사이트(Jekyll)에서만 빼 둔다
     if (isEdit) fm.push('last_modified_at: ' + kstDate());
     (f.extra || []).forEach(function (l) { fm.push(l); });
     fm.push('---', '');
@@ -346,7 +376,7 @@
   function escAttr(s) { return esc(String(s)).replace(/"/g, '&quot;'); }
   function figureHtml(f, line) {
     var src = localImgs[f.src] || (BASE + f.src);
-    return '<figure class="fig fig-' + f.align + '" style="width:' + f.size + '%" data-line="' + line + '">' +
+    return '<figure class="fig fig-' + f.align + '" style="width:' + f.size + '%" data-line="' + line + '" data-src="' + escAttr(f.src) + '">' +
       '<img alt="' + escAttr(f.alt) + '" src="' + escAttr(src) + '">' +
       (f.caption ? '<figcaption>' + esc(f.caption) + '</figcaption>' : '') +
       T('<span class="fig-handle" title="끌어서 크기 조절"></span></figure>');
@@ -458,7 +488,8 @@
   /* ====================== 화면 만들기 ====================== */
   var key = null;          // 메모리에만 보관
   var mode = LS.get('mode') === 'md' ? 'md' : 'visual';   // 쓰기 방식: 바로 쓰기 / 마크다운
-  var editing = null;      // { path, sha, extra } — 기존 글을 고치는 중이면
+  var editing = null;      // { path, sha, extra, deleted } — 기존 글을 고치는 중이면 (deleted: 논리삭제 상태)
+  var thumb = '';          // 대표 사진(front matter thumbnail). 비어 있으면 본문의 첫 사진이 자동으로 쓰인다
   var tags = [];
   var slugTouched = false;
   var snapshot = '';
@@ -485,6 +516,9 @@
   var postSel = el('select', { 'aria-label': T('글 선택') });
   var newBtn = el('button', { type: 'button', class: 'w-ghost', text: T('새 글') });
   var outBtn = el('button', { type: 'button', class: 'w-ghost', text: T('연결 끊기') });
+  // 논리삭제: 글 파일은 그대로 두고 front matter에 `published: false`만 넣는다(사이트에서만 사라짐). [복원]으로 되돌린다.
+  var trashBtn = el('button', { type: 'button', class: 'w-ghost w-trash', text: T('글 삭제'), title: T('이 글을 삭제하고 사이트에서 내립니다 (파일은 남아서 복원할 수 있습니다)'), hidden: 'hidden' });
+  var restoreBtn = el('button', { type: 'button', class: 'w-ghost', text: T('복원'), title: T('삭제한 글을 사이트에 다시 보이게 합니다'), hidden: 'hidden' });
   // 표시 언어 전환 버튼: 지금 언어가 日本語이면 '한국어'를, 한국어이면 '日本語'를 보여 준다(누르면 그 언어로 바뀜).
   function makeLangBtn() { return el('button', { type: 'button', class: 'w-ghost w-langbtn', text: UI === 'ja' ? '한국어' : '日本語', title: T('표시 언어'), 'aria-label': T('표시 언어') }); }
   var langBtn = makeLangBtn(), langBtn2 = makeLangBtn();
@@ -496,7 +530,7 @@
   var modeVis = el('button', { type: 'button', class: 'w-segb', text: T('✍ 바로 쓰기'), title: T('보이는 그대로 쓰면 자동으로 마크다운이 됩니다') });
   var modeMd = el('button', { type: 'button', class: 'w-segb', text: T('</> 마크다운'), title: T('마크다운 원문으로 직접 쓰기') });
   var modeSeg = el('div', { class: 'w-seg', role: 'group', 'aria-label': T('쓰기 방식') }, [modeVis, modeMd]);
-  var top = el('div', { class: 'w-top' }, [postSel, newBtn, outBtn, langBtn, el('span', { class: 'w-spacer' }), modeSeg, statusEl, publishBtn]);
+  var top = el('div', { class: 'w-top' }, [postSel, newBtn, trashBtn, restoreBtn, outBtn, langBtn, el('span', { class: 'w-spacer' }), modeSeg, statusEl, publishBtn]);
   var noticeEl = el('div', { class: 'w-notice', hidden: 'hidden', role: 'status' });
 
   /* --- 제목·메타 --- */
@@ -508,6 +542,14 @@
   var tagsBox = el('div', { class: 'w-tags' }, [tagInput]);
   var summaryIn = el('textarea', { rows: '2', maxlength: '300', placeholder: T('이 글의 결론을 한두 문장으로 (검색·AI 요약에 쓰입니다)'), 'aria-label': T('요약') });
   var sumCount = el('span', { class: 'w-count' });
+  /* --- 대표 사진: 글 목록의 썸네일·공유 미리보기에 쓰인다. 비워 두면 본문의 첫 사진이 자동으로 쓰인다 --- */
+  var thumbImg = el('img', { class: 'w-thumbimg', alt: '', hidden: 'hidden', title: T('대표 사진 미리보기') });
+  var thumbInfo = el('span', { class: 'w-hint w-thumbinfo' });
+  var thumbClear = el('button', { type: 'button', class: 'w-mini', text: T('자동으로 돌리기'), title: T('대표 사진 지정을 풀기 (자동)'), hidden: 'hidden' });
+  var thumbBox = el('div', { class: 'w-field w-thumbfield' }, [
+    el('span', { class: 'w-label', text: T('대표 사진') }),
+    el('div', { class: 'w-thumbrow' }, [thumbImg, thumbInfo, thumbClear])
+  ]);
 
   var meta = el('div', { class: 'w-meta' }, [
     field(T('날짜'), dateIn),
@@ -564,10 +606,11 @@
   var upBtn = el('button', { type: 'button', class: 'w-mini', text: T('↑ 위로'), title: T('앞 문단 위로 옮기기') });
   var downBtn = el('button', { type: 'button', class: 'w-mini', text: T('↓ 아래로'), title: T('다음 문단 아래로 옮기기') });
   var delBtn = el('button', { type: 'button', class: 'w-mini w-danger', text: T('삭제'), title: T('이 사진을 글에서 지우기') });
+  var thumbBtn = el('button', { type: 'button', class: 'w-mini w-thumbbtn', text: T('★ 대표 사진으로'), title: T('이 사진을 글 목록·공유 미리보기의 대표 사진으로 쓰기') });
   function grp(label, nodes) { return el('div', { class: 'w-insp-group' }, [el('span', { class: 'w-insp-label', text: label })].concat(nodes)); }
   var inspector = el('div', { class: 'w-inspector', hidden: 'hidden', role: 'group', 'aria-label': T('사진 설정') }, [
     el('div', { class: 'w-insp-row' }, [grp(T('크기'), [szRange, szOut].concat(presetBtns)), grp(T('배치'), alignBtns)]),
-    el('div', { class: 'w-insp-row' }, [altInsp, capIn, el('div', { class: 'w-insp-group' }, [upBtn, downBtn, delBtn])])
+    el('div', { class: 'w-insp-row' }, [altInsp, capIn, el('div', { class: 'w-insp-group' }, [thumbBtn, upBtn, downBtn, delBtn])])
   ]);
   var tools = el('div', { class: 'w-tools' }, [toolbar, inspector]);
 
@@ -592,7 +635,7 @@
   var toastEl = el('div', { class: 'w-toast', role: 'status', 'aria-live': 'polite' });
 
   var app = el('div', { class: 'w-app', hidden: 'hidden', 'data-view': 'write', 'data-mode': mode }, [
-    top, noticeEl, titleIn, meta, summaryBox, tabs, tools, panes, bottom, fileIn
+    top, noticeEl, titleIn, meta, summaryBox, thumbBox, tabs, tools, panes, bottom, fileIn
   ]);
   // CSS 안에서 쓰는 안내 문구(언어별)
   app.style.setProperty('--ph-visual', JSON.stringify(T('여기에 바로 쓰세요. ## 제목, - 목록, > 인용도 입력됩니다. 사진은 끌어놓거나 붙여넣을 수 있습니다.')));
@@ -626,6 +669,8 @@
       title: titleIn.value.trim(),
       lang: langSel.value,
       ref: cleanRef(refIn.value),
+      thumbnail: thumb,
+      deleted: !!(editing && editing.deleted),
       date: dateIn.value,
       slug: slugIn.value.trim(),
       tags: tags.slice(),
@@ -636,7 +681,7 @@
   }
   function snap() {
     var f = readFields();
-    return JSON.stringify([f.title, f.lang, f.ref, f.date, f.slug, f.tags, f.summary, f.body]);
+    return JSON.stringify([f.title, f.lang, f.ref, f.thumbnail, f.date, f.slug, f.tags, f.summary, f.body]);
   }
   function isDirty() { return snap() !== snapshot; }
   function markClean() { snapshot = snap(); updateStatus(); }
@@ -652,10 +697,14 @@
   function updateStatus() {
     var dirty = isDirty();
     var txt;
-    if (editing) txt = dirty ? T('● 저장 안 된 변경') : T('✓ 저장됨');
+    var gone = !!(editing && editing.deleted);
+    if (gone) txt = T('🗑 삭제된 글 (사이트에 안 보임)') + (dirty ? ' · ' + T('● 저장 안 된 변경') : '');
+    else if (editing) txt = dirty ? T('● 저장 안 된 변경') : T('✓ 저장됨');
     else txt = draftAt ? T('초안 자동 저장 ') + draftAt : (dirty ? T('● 작성 중') : T('새 글'));
     statusEl.textContent = txt;
-    statusEl.className = 'w-status' + (dirty && editing ? ' is-dirty' : '');
+    statusEl.className = 'w-status' + (dirty && editing ? ' is-dirty' : '') + (gone ? ' is-gone' : '');
+    trashBtn.hidden = !editing || gone;
+    restoreBtn.hidden = !gone;
     publishBtn.textContent = editing ? T('수정 저장') : T('발행');
     publishBtn.title = (editing ? T('수정 저장') : T('발행')) + ' (Ctrl/⌘ + Enter)';
   }
@@ -964,6 +1013,7 @@
     while (visual.children.length > wanted.length) visual.removeChild(visual.lastChild);
     updateEmpty();
     markActive();
+    markThumbs();
   }
   function syncFromVisual() {
     clearTimeout(visTimer); visPending = false;
@@ -1278,7 +1328,56 @@
     alignBtns.forEach(function (b) { b.classList.toggle('is-on', b.getAttribute('data-align') === f.align); });
     if (document.activeElement !== altInsp) altInsp.value = f.alt;
     if (document.activeElement !== capIn) capIn.value = f.caption;
+    var isThumb = !!thumb && f.src === thumb;
+    thumbBtn.classList.toggle('is-on', isThumb);
+    thumbBtn.textContent = isThumb ? T('★ 대표 사진') : T('★ 대표 사진으로');
   }
+
+  /* ====================== 대표 사진 ====================== */
+  function imgSrc(p) { return localImgs[p] || (BASE + p); }
+  function firstFigSrc(body) {          // 본문의 첫 사진(자동 대표 사진)
+    var ls = String(body || '').split('\n');
+    for (var i = 0; i < ls.length; i++) {
+      var f = parseFigLine(ls[i]);
+      if (f && f.src) return f.src;
+    }
+    return '';
+  }
+  function markThumbs() {               // 바로 쓰기·미리보기 화면에서 대표로 쓰일 사진에 ★ 표시
+    var eff = thumb || firstFigSrc(bodyIn.value);
+    [visual, preview].forEach(function (c) {
+      [].forEach.call(c.querySelectorAll('figure[data-src]'), function (fg) {
+        fg.classList.toggle('is-thumb', !!eff && fg.getAttribute('data-src') === eff);
+      });
+    });
+  }
+  function updateThumbUi() {
+    var auto = firstFigSrc(bodyIn.value), shown = thumb || auto;
+    thumbImg.hidden = !shown;
+    if (shown) { var u = imgSrc(shown); if (thumbImg.getAttribute('src') !== u) thumbImg.src = u; }
+    if (thumb) thumbInfo.textContent = bodyIn.value.indexOf(thumb) >= 0 ? T('지정함') : T('지정함 (본문에 이 사진이 없습니다)');
+    else thumbInfo.textContent = auto ? T('자동: 본문의 첫 사진') : T('사진 없음 (목록에 썸네일이 나오지 않습니다)');
+    thumbClear.hidden = !thumb;
+    markThumbs();
+  }
+  function setThumb(v, msg) {
+    thumb = cleanThumb(v);
+    updateThumbUi(); changed();
+    if (msg) toast(msg, 'ok');
+  }
+  thumbBtn.addEventListener('click', function () {
+    flushVisual();
+    if (figLine < 0) return;
+    var cur = parseFigLine(getLine(figLine));
+    if (!cur) return;
+    if (thumb === cur.src) setThumb('', T('대표 사진 지정을 풀었습니다. (본문의 첫 사진이 쓰입니다)'));
+    else setThumb(cur.src, T('대표 사진으로 지정했습니다.'));
+    syncInspector(cur);
+  });
+  thumbClear.addEventListener('click', function () {
+    setThumb('', T('대표 사진 지정을 풀었습니다. (본문의 첫 사진이 쓰입니다)'));
+    if (figLine >= 0) { var c = parseFigLine(getLine(figLine)); if (c) syncInspector(c); }
+  });
   function updateInspector(force) {
     if (app.hidden) return;
     if (mode === 'visual') {
@@ -1392,6 +1491,7 @@
     var keepTop = prevPane.scrollTop;
     preview.innerHTML = head + '<div class="content">' + body + '</div>';
     prevPane.scrollTop = keepTop;
+    markThumbs();
     followCaret();
     updateInspector();
   }
@@ -1491,7 +1591,7 @@
     lastTyped = Date.now();
     clearTimeout(previewTimer);
     previewTimer = setTimeout(renderPreview, 80);
-    renderChecks(); updateSlugHint(); updateStatus();
+    renderChecks(); updateSlugHint(); updateStatus(); updateThumbUi();
     saveDraft();
   }
   [titleIn, summaryIn, bodyIn, dateIn].forEach(function (n) { n.addEventListener('input', changed); });
@@ -1508,7 +1608,7 @@
     draftTimer = setTimeout(function () {
       var f = readFields();
       if (!f.title && !f.body && !f.summary && !f.tags.length) { LS.del('draft'); draftAt = ''; updateStatus(); return; }
-      LS.set('draft', JSON.stringify({ title: f.title, lang: f.lang, ref: f.ref, tags: f.tags, summary: f.summary, body: f.body, slug: f.slug, touched: slugTouched }));
+      LS.set('draft', JSON.stringify({ title: f.title, lang: f.lang, ref: f.ref, thumbnail: f.thumbnail, tags: f.tags, summary: f.summary, body: f.body, slug: f.slug, touched: slugTouched }));
       draftAt = kstTime(); updateStatus();
     }, 500);
   }
@@ -1519,7 +1619,7 @@
       var d = JSON.parse(raw);
       titleIn.value = d.title || ''; summaryIn.value = d.summary || ''; bodyIn.value = d.body || '';
       langSel.value = POST_LANGS.indexOf(d.lang) >= 0 ? d.lang : UI;
-      refIn.value = d.ref || '';
+      refIn.value = d.ref || ''; thumb = cleanThumb(d.thumbnail);
       slugIn.value = d.slug || ''; slugTouched = !!d.touched; setTags(Array.isArray(d.tags) ? d.tags : []);
       return !!(d.title || d.body || d.summary);
     } catch (e) { return false; }
@@ -1529,7 +1629,7 @@
   function blank() {
     editing = null; slugTouched = false; draftAt = '';
     titleIn.value = ''; summaryIn.value = ''; bodyIn.value = ''; slugIn.value = '';
-    setTags([]); dateIn.value = kstDate(); langSel.value = UI; refIn.value = '';
+    setTags([]); dateIn.value = kstDate(); langSel.value = UI; refIn.value = ''; thumb = '';
     postSel.value = ''; selValue = '';
     noticeEl.hidden = true;
     LS.del('draft');
@@ -1540,15 +1640,86 @@
     if (!editing && !snap().replace(/[\[\]",]/g, '').replace(kstDate(), '').trim()) return true;
     return window.confirm(T('저장하지 않은 내용이 있습니다. 계속할까요?'));
   }
+  /* --- 삭제된 글 표시: 글 목록의 이름 앞에 🗑 ---
+   * 삭제 여부는 글 파일 안(front matter `published: false`)에 있다. 목록 API는 파일 이름만 주므로,
+   * 각 글을 한 번씩 읽어 확인하고 결과를 파일 해시(sha)별로 이 브라우저에 기억해 둔다(바뀐 글만 다시 확인). */
+  var pubCache = (function () { try { var o = JSON.parse(LS.get('pub') || '{}'); return o && typeof o === 'object' ? o : {}; } catch (e) { return {}; } })();
+  function cachePub(sha, deleted) {
+    if (!sha) return;
+    pubCache[sha] = deleted ? 1 : 0;
+    var ks = Object.keys(pubCache);
+    if (ks.length > 600) ks.slice(0, ks.length - 400).forEach(function (k) { delete pubCache[k]; });
+    LS.set('pub', JSON.stringify(pubCache));
+  }
+  function optText(p, deleted) { return (deleted ? '🗑 ' : '') + p.name.replace(/\.md$/, ''); }
+  function markOpt(path, sha, deleted) {     // 글 선택 칸에서 해당 글의 표시를 바꾼다
+    [].forEach.call(postSel.options, function (o) {
+      if (o.value !== path) return;
+      o.dataset.sha = sha || '';
+      o.textContent = (deleted ? '🗑 ' : '') + o.dataset.name;
+    });
+  }
+  var scanId = 0;
+  function scanDeleted(posts) {
+    var id = ++scanId, queue = posts.filter(function (p) { return pubCache[p.sha] === undefined; }), running = 0;
+    function next() {
+      while (running < 2 && queue.length && id === scanId && key) {
+        (function (p) {
+          running++;
+          api({ action: 'get', key: key, path: p.path }).then(function (j) {
+            var d = parsePost(j.content).deleted;
+            cachePub(j.sha, d);
+            if (id === scanId) markOpt(p.path, j.sha, d);
+          }).catch(function () { /* 표시만 못 할 뿐이라 조용히 넘긴다 */ }).then(function () { running--; next(); });
+        })(queue.shift());
+      }
+    }
+    next();
+  }
   function loadList(selectPath) {
     return api({ action: 'list', key: key }).then(function (j) {
       postSel.textContent = '';
       postSel.appendChild(el('option', { value: '', text: T('— 기존 글 불러오기 (') + j.posts.length + ') —' }));
-      j.posts.forEach(function (p) { postSel.appendChild(el('option', { value: p.path, text: p.name.replace(/\.md$/, '') })); });
+      j.posts.forEach(function (p) {
+        var o = el('option', { value: p.path, text: optText(p, pubCache[p.sha] === 1) });
+        o.dataset.sha = p.sha; o.dataset.name = p.name.replace(/\.md$/, '');
+        postSel.appendChild(o);
+      });
       if (selectPath) postSel.value = selectPath;
       selValue = postSel.value;
+      scanDeleted(j.posts);
     });
   }
+
+  /* --- 글 삭제(논리삭제) · 복원 --- */
+  function setDeleted(flag) {
+    if (!editing || app.hidden) return;
+    flushVisual();
+    var f = readFields();
+    f.deleted = flag;
+    if (!f.title || !f.body.trim()) { toast(T('제목을 입력하세요.'), 'err'); return; }
+    var msg = flag ? T('이 글을 삭제할까요?\n사이트에서는 사라지지만 글 파일은 저장소에 남아 있어서, 나중에 [복원]으로 되살릴 수 있습니다.')
+                   : T('이 글을 복원할까요? 사이트에 다시 보입니다.');
+    if (isDirty()) msg += '\n\n' + T('(저장하지 않은 변경 내용도 함께 저장됩니다)');
+    if (!window.confirm(msg)) return;
+    var path = editing.path;
+    trashBtn.disabled = true; restoreBtn.disabled = true; toast(T('처리하는 중…'));
+    api({
+      action: 'put', key: key, path: path, sha: editing.sha,
+      content: buildPost(f, true),
+      message: (flag ? 'post(delete): ' : 'post(restore): ') + f.title.slice(0, 60)
+    }).then(function (j) {
+      editing = { path: path, sha: j.sha, extra: f.extra, deleted: flag };
+      cachePub(j.sha, flag); markOpt(path, j.sha, flag);
+      LS.del('draft'); draftAt = '';
+      setMode(); markClean();
+      notice(flag ? T('삭제했습니다. 사이트에서는 1~2분 뒤 사라집니다. 되돌리려면 [복원]을 누르세요.') : T('복원했습니다. 사이트에는 1~2분 뒤 다시 보입니다.'), 'ok');
+    }).catch(function (err) {
+      notice(errText(err) + (err && err.detail ? ' · ' + err.detail : ''), 'err');
+    }).then(function () { trashBtn.disabled = false; restoreBtn.disabled = false; updateStatus(); });
+  }
+  trashBtn.addEventListener('click', function () { setDeleted(true); });
+  restoreBtn.addEventListener('click', function () { setDeleted(false); });
 
   /* ====================== 이벤트 ====================== */
   var KEY_TTL = 365 * 24 * 3600e3;   // 저장한 키는 1년 뒤 만료
@@ -1607,13 +1778,15 @@
     toast(T('불러오는 중…'));
     api({ action: 'get', key: key, path: path }).then(function (j) {
       var p = parsePost(j.content);
-      editing = { path: j.path, sha: j.sha, extra: p.extra };
+      editing = { path: j.path, sha: j.sha, extra: p.extra, deleted: p.deleted };
+      cachePub(j.sha, p.deleted); markOpt(j.path, j.sha, p.deleted);
       var m = path.match(/^_posts\/(\d{4}-\d{2}-\d{2})-(.+)\.md$/);
-      dateIn.value = m[1]; slugIn.value = m[2]; slugTouched = true; langSel.value = p.lang || SITE_LANG; refIn.value = p.ref || '';
+      dateIn.value = m[1]; slugIn.value = m[2]; slugTouched = true; langSel.value = p.lang || SITE_LANG; refIn.value = p.ref || ''; thumb = p.thumbnail || '';
       titleIn.value = p.title; summaryIn.value = p.summary; bodyIn.value = p.body; setTags(p.tags);
       selValue = path; noticeEl.hidden = true;
       setMode(); changed(); markClean();
-      toast(T('글을 불러왔습니다.'), 'ok');
+      if (p.deleted) notice(T('이 글은 삭제된 상태입니다 (사이트에 보이지 않음). 되살리려면 [복원]을 누르세요.'));
+      else toast(T('글을 불러왔습니다.'), 'ok');
     }).catch(function (err) { postSel.value = selValue; toast(errText(err), 'err'); });
   });
 
@@ -1651,7 +1824,8 @@
       message: (editing ? 'post(edit): ' : 'post: ') + f.title.slice(0, 60)
     }).then(function (j) {
       var wasNew = !editing;
-      editing = { path: path, sha: j.sha, extra: f.extra };
+      editing = { path: path, sha: j.sha, extra: f.extra, deleted: !!f.deleted };
+      cachePub(j.sha, !!f.deleted); markOpt(path, j.sha, !!f.deleted);
       LS.del('draft'); draftAt = '';
       setMode(); markClean();
       var a = el('a', { href: postUrl(path), target: '_blank', rel: 'noopener', text: T('글 보기') });

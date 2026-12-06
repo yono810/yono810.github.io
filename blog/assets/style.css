@@ -336,3 +336,15 @@ body.wide .site-header,body.wide .wrap,body.wide .site-footer{max-width:1240px}
   .site-header nav a:first-child{margin-left:0}
   .ui-lang{margin-left:auto}
 }
+
+/* ---- 글쓰기: 대표 사진 · 글 삭제(논리삭제) ---- */
+.w-thumbrow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px}
+.w-thumbimg{width:56px;height:56px;object-fit:cover;border-radius:6px;border:1px solid var(--line);background:#eeeee9;flex:none}
+.w-thumbimg[hidden]{display:none}
+.w-thumbinfo{margin:0}
+.w-visual .fig.is-thumb::before,.w-preview .fig.is-thumb::before{content:"\2605";position:absolute;top:8px;left:8px;z-index:2;width:26px;height:26px;border-radius:50%;background:#e0a800;color:#fff;font-size:15px;line-height:26px;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35);pointer-events:none}
+.w-visual .fig.is-thumb img,.w-preview .fig.is-thumb img{outline:2px solid #e0a800;outline-offset:-2px}
+.writer .w-mini.w-thumbbtn.is-on{background:#e0a800;border-color:#e0a800;color:#fff}
+.writer button.w-ghost.w-trash{color:#9b2c2c;border-color:#e4c9c9}
+.w-status.is-gone{color:#9b2c2c;font-weight:600}
+.writer [hidden]{display:none!important}
