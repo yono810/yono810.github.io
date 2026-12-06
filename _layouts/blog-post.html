@@ -5,9 +5,7 @@ layout: blog
 <article class="post">
   <h1>{{ page.title }}</h1>
   <p class="meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%Y.%m.%d" }}</time>{% if page.tags.size > 0 %} · {{ page.tags | join: ", " }}{% endif %}</p>
-{%- if page.summary %}
-  <p class="summary">{{ page.summary }}</p>
-{%- endif %}
+{%- comment -%} 要約(summary)は記事の冒頭には表示しない。検索結果の説明文・共有プレビュー・一覧に使う / 요약(summary)은 글 맨 위에 표시하지 않음. 검색 설명·공유 미리보기·목록에 사용 {%- endcomment -%}
 {%- comment -%} 別の言語で書かれた同じ記事（front matter の ref が同じ）/ 다른 언어로 쓴 같은 글(front matter의 ref가 같음) / same article in other languages (same `ref`) {%- endcomment -%}
 {%- include post-group.html ref=page.ref %}
 {%- if hl_group.size > 1 %}
