@@ -57,24 +57,6 @@
     });
   }
 
-  /* ---- 一覧上部のタイトル部分(hero): 訪問者の言語の内容に差し替える / 목록 상단 타이틀: 방문자 언어 내용으로 교체 ---- */
-  var heroEl = document.querySelector('[data-hero-auto]');
-  var heroData = {};
-  try { heroData = JSON.parse(document.getElementById('hero-data').textContent) || {}; } catch (e) { /* 静的な HTML のまま */ }
-  if (heroEl && heroData[UI] && heroEl.getAttribute('data-hero-lang') !== UI) {
-    var hd = heroData[UI];
-    var put = function (sel, text) { var n = heroEl.querySelector(sel); if (n && text != null) n.textContent = text; };
-    put('.hero-eyebrow', hd.eyebrow);
-    put('.hero-title', hd.title);
-    put('.hero-text', hd.text);
-    var ul = heroEl.querySelector('.hero-topics');
-    if (ul && hd.topics && hd.topics.length) {
-      ul.textContent = '';
-      hd.topics.forEach(function (tp) { var li = document.createElement('li'); li.textContent = tp; ul.appendChild(li); });
-    }
-    heroEl.setAttribute('lang', UI);
-  }
-
   /* ---- 同じ記事の別言語版があれば、いまの表示言語のものを目立たせる ---- */
   var tr = document.querySelector('.translations');
   if (tr && UI !== pageLang) {
