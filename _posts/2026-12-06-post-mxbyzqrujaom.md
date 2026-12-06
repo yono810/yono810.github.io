@@ -4,6 +4,8 @@ lang: ja
 title: "地元の本屋が閉店する"
 tags: ["本屋", "閉店", "ブログ", "雑記", "本", "書籍"]
 summary: "地元の本屋の閉店をきっかけに、人生の節目ごとに通った思い出を振り返る。本屋は単に本を買う場所ではなく、自分の成長や人生を見守ってくれた大切な場所だった。"
+thumbnail: "/blog/assets/img/2026-12/img-mxbztio6wd0r.webp"
+last_modified_at: 2026-12-07
 ---
 
 地元の本屋が閉店するらしい。
@@ -77,3 +79,5 @@ summary: "地元の本屋の閉店をきっかけに、人生の節目ごとに�
 閉店までに、もう一度行こうと思う。
 
 そして最後に一冊、本を買って帰ろうと思う。
+
+{% include figure.html src="/blog/assets/img/2026-12/img-mxbztio6wd0r.webp" alt="" size="50" align="left" iw="1200" ih="1600" %}
