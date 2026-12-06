@@ -16,6 +16,11 @@
   var POST = DS.post || '';          // 글 페이지에서만 값이 있다
   if (!ENDPOINT) return;
 
+  // 閲覧数・コメント数の数字は、書く画面で「この端末で記憶」を使っている端末(= 書き手)にだけ表示する。
+  // 조회·댓글 숫자는 글쓰기 화면에서 '이 기기에서 기억하기'를 켠 기기(= 글쓴이)에만 보인다.
+  var OWNER = false;
+  try { OWNER = !!localStorage.getItem('bw.key'); } catch (e) { /* 무시 */ }
+
   var COMMENT_WEIGHT = 5;
   var TOP_N = 5;
   var DAY = 24 * 3600 * 1000;
@@ -85,6 +90,7 @@
 
   /* ---------- 화면 ---------- */
   function paintPost(stats, pinged) {
+    if (!OWNER) return;
     var meta = document.querySelector('.post .meta');
     if (!meta) return;
     var s = stats[POST] || { v: 0, c: 0 };
@@ -95,6 +101,7 @@
   }
 
   function paintList(stats) {
+    if (!OWNER) return;
     var items = document.querySelectorAll('.post-list li[data-post]');
     Array.prototype.forEach.call(items, function (li) {
       var s = stats[li.getAttribute('data-post')] || { v: 0, c: 0 };
@@ -125,7 +132,7 @@
       var a = el('a', null, r.p.t);
       a.href = base + r.p.u;
       li.appendChild(a);
-      li.appendChild(el('span', 'stat', label(r.s)));
+      if (OWNER) li.appendChild(el('span', 'stat', label(r.s)));
       ol.appendChild(li);
     });
     box.appendChild(el('h2', null, TXT.popular));
