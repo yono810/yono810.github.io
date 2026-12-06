@@ -103,7 +103,7 @@ function doGet(e) {
 /**
  * 쓰기. 본문 JSON에 action이 있으면 글 발행(관리자 전용), 없으면 댓글.
  * 댓글: {post, name, text, website(허니팟), t(폼 열린 뒤 경과 ms), key?}
- * 발행: {action: list|get|put|image, key, ...}
+ * 발행: {action: list|get|put|delete|image, key, ...}
  */
 function doPost(e) {
   let d;
@@ -375,6 +375,27 @@ function handleAdmin_(d) {
       const message = (clean_(d.message, 100).replace(/^'/, '') || (sha ? 'post: 수정' : 'post: 새 글'));
       const b64 = Utilities.base64Encode(Utilities.newBlob(content).getBytes());
       return putFile_(conf, path, b64, message, sha);
+    }
+
+    case 'delete': {
+      // 글 파일을 저장소에서 지운다(완전 삭제). 경로는 _posts/YYYY-MM-DD-슬러그.md 만 허용. 사진 파일은 지우지 않는다.
+      const path = String(d.path || '');
+      if (!POST_PATH_RE.test(path)) return { ok: false, error: 'bad path' };
+      let sha = d.sha ? String(d.sha) : '';
+      if (sha && !/^[0-9a-f]{40}$/.test(sha)) return { ok: false, error: 'bad sha' };
+      if (!sha) {
+        const g = gh_(conf, 'GET', contentsPath_(conf, path) + '?ref=' + encodeURIComponent(conf.branch));
+        if (g.code !== 200 || !g.body.sha) return ghError_(g);
+        sha = g.body.sha;
+      }
+      const message = (clean_(d.message, 100).replace(/^'/, '') || 'post: 삭제');
+      const r = gh_(conf, 'DELETE', contentsPath_(conf, path), {
+        message: message, sha: sha, branch: conf.branch,
+        committer: { name: conf.name, email: conf.email },
+        author: { name: conf.name, email: conf.email },
+      });
+      if (r.code !== 200) return ghError_(r);
+      return { ok: true, path: path };
     }
 
     case 'image': {
